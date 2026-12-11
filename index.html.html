@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MUST Smart GPA & Study Planner — Powered by Grok</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-card: #111827;
+      --bg-elevated: #1f2937;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dim: #059669;
+      --cyan: #06b6d4;
+      --cyan-dim: #0891b2;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% -20%, rgba(16,185,129,0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 0%, rgba(6,182,212,0.12), transparent);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.75rem 1rem 1.25rem;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 0.35rem;
+    }
+
+    .badge-grok {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding: 0.25rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--cyan);
+      background: rgba(6,182,212,0.12);
+      border: 1px solid rgba(6,182,212,0.3);
+      border-radius: 999px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--bg-card);
+      padding: 0.4rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--emerald-dim), var(--cyan-dim));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+    }
+
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card h2 span.icon {
+      width: 28px; height: 28px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(16,185,129,0.15);
+      color: var(--emerald);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Form elements */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Course rows */
+    .course-list { margin-bottom: 1rem; }
+
+    .course-row {
+      display: grid;
+      grid-template-columns: 2fr 0.8fr 1fr auto;
+      gap: 0.6rem;
+      align-items: end;
+      padding: 0.75rem;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      margin-bottom: 0.6rem;
+      border: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .course-row:hover { border-color: rgba(16,185,129,0.3); }
+
+    @media (max-width: 640px) {
+      .course-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+      }
+      .course-row .col-name { grid-column: 1 / -1; }
+      .course-row .col-remove { grid-column: 1 / -1; justify-self: end; }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.65rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(16,185,129,0.45);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #374151; }
+
+    .btn-danger {
+      background: rgba(239,68,68,0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239,68,68,0.3);
+      padding: 0.5rem 0.7rem;
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+
+    .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.85rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.5rem; }
+
+    /* Results */
+    .results-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 560px) {
+      .results-grid { grid-template-columns: 1fr; }
+    }
+
+    .result-box {
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      padding: 1.1rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .result-box .label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-box .value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0.25rem 0;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+    }
+
+    .status-excellent { background: rgba(16,185,129,0.2); color: var(--emerald); border: 1px solid rgba(16,185,129,0.4); }
+    .status-good { background: rgba(6,182,212,0.2); color: var(--cyan); border: 1px solid rgba(6,182,212,0.4); }
+    .status-ok { background: rgba(245,158,11,0.2); color: var(--warning); border: 1px solid rgba(245,158,11,0.4); }
+    .status-warn { background: rgba(239,68,68,0.2); color: var(--danger); border: 1px solid rgba(239,68,68,0.4); }
+
+    .tips-box {
+      background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.08));
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+    }
+
+    .tips-box h3 {
+      font-size: 0.95rem;
+      color: var(--emerald);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .tips-box ul {
+      padding-left: 1.2rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .tips-box li { margin-bottom: 0.35rem; }
+
+    /* Study Planner */
+    .subject-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 0.6rem;
+      align-items: end;
+      padding: 0.75rem;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      margin-bottom: 0.6rem;
+    }
+
+    @media (max-width: 640px) {
+      .subject-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .subject-row .col-name { grid-column: 1 / -1; }
+      .subject-row .col-remove { grid-column: 1 / -1; justify-self: end; }
+    }
+
+    .schedule-day {
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      border-left: 4px solid var(--emerald);
+    }
+
+    .schedule-day.priority-high { border-left-color: var(--danger); }
+    .schedule-day.priority-med { border-left-color: var(--warning); }
+    .schedule-day.priority-low { border-left-color: var(--cyan); }
+
+    .schedule-day h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .day-badge {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(16,185,129,0.15);
+      color: var(--emerald);
+    }
+
+    .session {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.9rem;
+    }
+
+    .session:last-child { border-bottom: none; }
+
+    .session .time {
+      min-width: 70px;
+      color: var(--cyan);
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+
+    .session .topic { flex: 1; }
+
+    .session .pomodoro {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tip-pill {
+      display: inline-block;
+      margin-top: 0.4rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(6,182,212,0.12);
+      color: var(--cyan);
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer a { color: var(--cyan); text-decoration: none; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MUST Smart GPA & Study Planner</h1>
+      <p>Mirpur University of Science and Technology</p>
+      <span class="badge-grok">Powered by Grok</span>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="calculator">SGPA & CGPA Calculator</button>
+      <button class="tab-btn" data-tab="planner">AI Exam Study Roadmap</button>
+    </div>
+
+    <!-- TAB 1: Calculator -->
+    <div id="calculator" class="tab-panel active">
+      <div class="card">
+        <h2><span class="icon">📊</span> Current Semester Courses</h2>
+        <div class="course-list" id="courseList"></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" id="addCourseBtn">+ Add Course</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">📈</span> Previous Record (Optional)</h2>
+        <div class="form-row">
+          <div>
+            <label for="prevCGPA">Previous CGPA</label>
+            <input type="number" id="prevCGPA" min="0" max="4" step="0.01" placeholder="e.g. 3.25" value="3.15" />
+          </div>
+          <div>
+            <label for="prevCredits">Previous Credit Hours</label>
+            <input type="number" id="prevCredits" min="0" step="1" placeholder="e.g. 48" value="51" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">🎯</span> Results</h2>
+        <div class="results-grid">
+          <div class="result-box">
+            <div class="label">Semester GPA (SGPA)</div>
+            <div class="value" id="sgpaValue">—</div>
+            <div id="sgpaStatus" class="status-badge status-good">—</div>
+          </div>
+          <div class="result-box">
+            <div class="label">Cumulative GPA (CGPA)</div>
+            <div class="value" id="cgpaValue">—</div>
+            <div id="cgpaStatus" class="status-badge status-good">—</div>
+          </div>
+        </div>
+        <div class="tips-box" id="tipsBox">
+          <h3>💡 AI Improvement Tips</h3>
+          <ul id="tipsList">
+            <li>Add courses and grades to get personalized advice.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Study Planner -->
+    <div id="planner" class="tab-panel">
+      <div class="card">
+        <h2><span class="icon">📚</span> Exam Subjects</h2>
+        <div id="subjectList"></div>
+        <div class="actions">
+          <button class="btn btn-secondary btn-sm" id="addSubjectBtn">+ Add Subject</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="icon">⏱️</span> Study Preferences</h2>
+        <div class="form-row">
+          <div>
+            <label for="dailyHours">Daily Study Hours Available</label>
+            <input type="number" id="dailyHours" min="1" max="12" step="0.5" value="4" />
+          </div>
+          <div>
+            <label for="startDate">Plan Start Date</label>
+            <input type="date" id="startDate" />
+          </div>
+        </div>
+        <div class="actions" style="margin-top:1rem;">
+          <button class="btn btn-primary" id="generateBtn">Generate Smart Schedule</button>
+        </div>
+      </div>
+
+      <div class="card" id="scheduleCard">
+        <h2><span class="icon">🗓️</span> Your AI Study Roadmap</h2>
+        <div id="scheduleOutput">
+          <div class="empty-state">Enter subjects and click “Generate Smart Schedule” to see your personalized day-by-day plan with Pomodoro intervals and high-yield tips.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Built for MUST students · Single-page · No external APIs · Powered by Grok
+    </footer>
+  </div>
+
+  <script>
+    // ========== Grade Scale ==========
+    const GRADE_POINTS = {
+      'A': 4.0, 'A-': 3.7,
+      'B+': 3.3, 'B': 3.0, 'B-': 2.7,
+      'C+': 2.3, 'C': 2.0,
+      'D': 1.0, 'F': 0.0
+    };
+
+    // ========== Sample Data ==========
+    const SAMPLE_COURSES = [
+      { name: 'Data Structures', credits: 3, grade: 'A-' },
+      { name: 'Operating Systems', credits: 3, grade: 'B+' },
+      { name: 'Database Systems', credits: 3, grade: 'A' },
+      { name: 'Linear Algebra', credits: 3, grade: 'B' }
+    ];
+
+    const SAMPLE_SUBJECTS = [
+      { name: 'Data Structures', days: 12 },
+      { name: 'Operating Systems', days: 18 },
+      { name: 'Database Systems', days: 9 },
+      { name: 'Linear Algebra', days: 15 }
+    ];
+
+    // ========== Tab Switching ==========
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ========== Calculator ==========
+    let courseId = 0;
+
+    function createCourseRow(data = { name: '', credits: 3, grade: 'B' }) {
+      const id = ++courseId;
+      const row = document.createElement('div');
+      row.className = 'course-row';
+      row.dataset.id = id;
+
+      const gradeOptions = Object.keys(GRADE_POINTS).map(g =>
+        `<option value="${g}" ${g === data.grade ? 'selected' : ''}>${g} (${GRADE_POINTS[g]})</option>`
+      ).join('');
+
+      row.innerHTML = `
+        <div class="col-name">
+          <label>Course Name</label>
+          <input type="text" class="c-name" value="${data.name}" placeholder="e.g. Algorithms" />
+        </div>
+        <div>
+          <label>Credits</label>
+          <select class="c-credits">
+            ${[1,2,3,4].map(c => `<option value="${c}" ${c === data.credits ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label>Grade</label>
+          <select class="c-grade">${gradeOptions}</select>
+        </div>
+        <div class="col-remove">
+          <label>&nbsp;</label>
+          <button class="btn btn-danger btn-sm remove-course" title="Remove">✕</button>
+        </div>
+      `;
+
+      row.querySelector('.remove-course').addEventListener('click', () => {
+        row.remove();
+        calculateGPA();
+      });
+
+      ['c-name', 'c-credits', 'c-grade'].forEach(cls => {
+        row.querySelector('.' + cls).addEventListener('change', calculateGPA);
+        row.querySelector('.' + cls).addEventListener('input', calculateGPA);
+      });
+
+      return row;
+    }
+
+    function getCourses() {
+      const rows = document.querySelectorAll('#courseList .course-row');
+      return Array.from(rows).map(row => ({
+        name: row.querySelector('.c-name').value.trim() || 'Untitled',
+        credits: parseInt(row.querySelector('.c-credits').value, 10),
+        grade: row.querySelector('.c-grade').value
+      }));
+    }
+
+    function statusBadge(gpa) {
+      if (gpa >= 3.5) return { text: "Dean's List 🌟", cls: 'status-excellent' };
+      if (gpa >= 3.0) return { text: 'Good Standing', cls: 'status-good' };
+      if (gpa >= 2.0) return { text: 'Satisfactory', cls: 'status-ok' };
+      return { text: 'Academic Warning', cls: 'status-warn' };
+    }
+
+    function generateTips(sgpa, cgpa, courses) {
+      const tips = [];
+      const lowCourses = courses.filter(c => GRADE_POINTS[c.grade] < 2.7);
+      const highCourses = courses.filter(c => GRADE_POINTS[c.grade] >= 3.7);
+
+      if (sgpa >= 3.5) {
+        tips.push('Outstanding semester! Maintain consistency and consider mentoring juniors or research opportunities.');
+      } else if (sgpa >= 3.0) {
+        tips.push('Solid performance. Aim for A/A- in remaining assessments to push into Dean\'s List range.');
+      } else if (sgpa >= 2.0) {
+        tips.push('You are in safe territory. Focus on improving weaker courses before finals.');
+      } else {
+        tips.push('Immediate action needed. Meet your academic advisor and prioritize core courses.');
+      }
+
+      if (lowCourses.length) {
+        tips.push(`Priority focus: ${lowCourses.map(c => c.name).join(', ')}. Allocate extra revision time and practice past papers.`);
+      }
+      if (highCourses.length) {
+        tips.push(`Strengths: ${highCourses.map(c => c.name).join(', ')}. Use these subjects to boost overall quality points.`);
+      }
+
+      const prev = parseFloat(document.getElementById('prevCGPA').value) || 0;
+      if (cgpa > prev && prev > 0) {
+        tips.push(`Great progress! Your CGPA is rising. Keep the momentum with consistent weekly reviews.`);
+      } else if (cgpa < prev && prev > 0) {
+        tips.push('CGPA dipped slightly. Recover by targeting A grades in high-credit courses next semester.');
+      }
+
+      tips.push('Study tip: Use active recall + spaced repetition. Teach a concept to a peer to lock it in.');
+      tips.push('MUST tip: Check LMS and departmental notices regularly for assignment deadlines and grading policies.');
+
+      return tips.slice(0, 5);
+    }
+
+    function calculateGPA() {
+      const courses = getCourses();
+      let totalQP = 0;
+      let totalCredits = 0;
+
+      courses.forEach(c => {
+        const pts = GRADE_POINTS[c.grade] ?? 0;
+        totalQP += pts * c.credits;
+        totalCredits += c.credits;
+      });
+
+      const sgpa = totalCredits > 0 ? totalQP / totalCredits : 0;
+
+      const prevCGPA = parseFloat(document.getElementById('prevCGPA').value) || 0;
+      const prevCredits = parseFloat(document.getElementById('prevCredits').value) || 0;
+
+      let cgpa = sgpa;
+      if (prevCredits > 0 && prevCGPA >= 0) {
+        cgpa = (prevCGPA * prevCredits + totalQP) / (prevCredits + totalCredits);
+      }
+
+      // Update UI
+      document.getElementById('sgpaValue').textContent = totalCredits ? sgpa.toFixed(2) : '—';
+      document.getElementById('cgpaValue').textContent = totalCredits || prevCredits ? cgpa.toFixed(2) : '—';
+
+      const sStatus = statusBadge(sgpa);
+      const cStatus = statusBadge(cgpa);
+      const sEl = document.getElementById('sgpaStatus');
+      const cEl = document.getElementById('cgpaStatus');
+      sEl.textContent = totalCredits ? sStatus.text : '—';
+      sEl.className = 'status-badge ' + (totalCredits ? sStatus.cls : 'status-good');
+      cEl.textContent = (totalCredits || prevCredits) ? cStatus.text : '—';
+      cEl.className = 'status-badge ' + ((totalCredits || prevCredits) ? cStatus.cls : 'status-good');
+
+      const tips = generateTips(sgpa, cgpa, courses);
+      document.getElementById('tipsList').innerHTML = tips.map(t => `<li>${t}</li>`).join('');
+    }
+
+    document.getElementById('addCourseBtn').addEventListener('click', () => {
+      document.getElementById('courseList').appendChild(createCourseRow());
+      calculateGPA();
+    });
+
+    document.getElementById('prevCGPA').addEventListener('input', calculateGPA);
+    document.getElementById('prevCredits').addEventListener('input', calculateGPA);
+
+    // ========== Study Planner ==========
+    let subjectId = 0;
+
+    function createSubjectRow(data = { name: '', days: 14 }) {
+      const id = ++subjectId;
+      const row = document.createElement('div');
+      row.className = 'subject-row';
+      row.dataset.id = id;
+
+      row.innerHTML = `
+        <div class="col-name">
+          <label>Subject</label>
+          <input type="text" class="s-name" value="${data.name}" placeholder="e.g. Computer Networks" />
+        </div>
+        <div>
+          <label>Days Remaining</label>
+          <input type="number" class="s-days" min="1" max="90" value="${data.days}" />
+        </div>
+        <div>
+          <label>Weight (1-5)</label>
+          <select class="s-weight">
+            ${[1,2,3,4,5].map(w => `<option value="${w}" ${w === 3 ? 'selected' : ''}>${w}</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-remove">
+          <label>&nbsp;</label>
+          <button class="btn btn-danger btn-sm remove-subject">✕</button>
+        </div>
+      `;
+
+      row.querySelector('.remove-subject').addEventListener('click', () => row.remove());
+      return row;
+    }
+
+    document.getElementById('addSubjectBtn').addEventListener('click', () => {
+      document.getElementById('subjectList').appendChild(createSubjectRow());
+    });
+
+    // Set default start date to today
+    document.getElementById('startDate').valueAsDate = new Date();
+
+    const HIGH_YIELD_TIPS = [
+      'Focus on past paper patterns — 70% of questions often repeat concepts.',
+      'Create one-page summary sheets for each chapter tonight.',
+      'Teach the hardest topic to a friend (or rubber duck) for 15 min.',
+      'Use active recall: close notes and write everything you remember.',
+      'Sleep 7+ hours — memory consolidation happens during sleep.',
+      'Do 2 mixed practice sets under timed conditions.',
+      'Identify your weakest 20% of topics; they often decide the grade.',
+      'Pomodoro + phone in another room = 2× focus.',
+      'Review flashcards right after waking and before sleeping.',
+      'Sketch concept maps linking related topics across chapters.'
+    ];
+
+    function getSubjects() {
+      return Array.from(document.querySelectorAll('#subjectList .subject-row')).map(row => ({
+        name: row.querySelector('.s-name').value.trim() || 'Subject',
+        days: Math.max(1, parseInt(row.querySelector('.s-days').value, 10) || 14),
+        weight: parseInt(row.querySelector('.s-weight').value, 10) || 3
+      }));
+    }
+
+    function generateSchedule() {
+      const subjects = getSubjects();
+      const dailyHours = parseFloat(document.getElementById('dailyHours').value) || 4;
+      const startDate = new Date(document.getElementById('startDate').value || Date.now());
+
+      if (!subjects.length) {
+        document.getElementById('scheduleOutput').innerHTML =
+          '<div class="empty-state">Please add at least one subject.</div>';
+        return;
+      }
+
+      // Sort by urgency (days remaining) then weight
+      const sorted = [...subjects].sort((a, b) => {
+        if (a.days !== b.days) return a.days - b.days;
+        return b.weight - a.weight;
+      });
+
+      const maxDays = Math.min(Math.max(...subjects.map(s => s.days)), 21); // Cap plan length
+      const plan = [];
+
+      for (let d = 0; d < maxDays; d++) {
+        const date = new Date(startDate);
+        date.setDate(date.getDate() + d);
+        const dayLabel = date.toLocaleDateString('en-PK', { weekday: 'short', month: 'short', day: 'numeric' });
+
+        // Subjects still relevant on this day
+        const active = sorted.filter(s => s.days > d);
+        if (!active.length) break;
+
+        // Allocate hours proportionally to weight / remaining urgency
+        const scores = active.map(s => {
+          const urgency = 1 / Math.max(s.days - d, 1);
+          return { sub: s, score: s.weight * urgency };
+        });
+        const totalScore = scores.reduce((sum, x) => sum + x.score, 0);
+
+        let remainingHours = dailyHours;
+        const sessions = [];
+
+        // Prioritize 2-3 subjects per day
+        scores.sort((a, b) => b.score - a.score);
+        const focus = scores.slice(0, Math.min(3, scores.length));
+
+        focus.forEach((item, idx) => {
+          const share = item.score / focus.reduce((s, x) => s + x.score, 0);
+          let hours = Math.round((share * dailyHours) * 2) / 2; // nearest 0.5
+          hours = Math.max(0.5, Math.min(hours, remainingHours));
+          remainingHours -= hours;
+
+          const pomodoros = Math.max(1, Math.round(hours * 2)); // ~25 min blocks
+          const tip = HIGH_YIELD_TIPS[(d + idx) % HIGH_YIELD_TIPS.length];
+
+          sessions.push({
+            subject: item.sub.name,
+            hours,
+            pomodoros,
+            tip,
+            priority: idx === 0 ? 'high' : (idx === 1 ? 'med' : 'low')
+          });
+        });
+
+        // Light review of other subjects if time left
+        if (remainingHours >= 0.5 && active.length > focus.length) {
+          const other = active.find(s => !focus.some(f => f.sub.name === s.name));
+          if (other) {
+            sessions.push({
+              subject: other.name + ' (light review)',
+              hours: 0.5,
+              pomodoros: 1,
+              tip: 'Quick spaced-repetition pass on previous notes.',
+              priority: 'low'
+            });
+          }
+        }
+
+        plan.push({ day: d + 1, label: dayLabel, sessions, priority: sessions[0]?.priority || 'med' });
+      }
+
+      // Render
+      let html = '';
+      plan.forEach(day => {
+        html += `
+          <div class="schedule-day priority-${day.priority}">
+            <h4>
+              Day ${day.day} — ${day.label}
+              <span class="day-badge">${day.sessions.reduce((s, x) => s + x.hours, 0)}h total</span>
+            </h4>
+            ${day.sessions.map(s => `
+              <div class="session">
+                <div class="time">${s.hours}h</div>
+                <div class="topic">
+                  <strong>${s.subject}</strong>
+                  <div class="tip-pill">💡 ${s.tip}</div>
+                </div>
+                <div class="pomodoro">${s.pomodoros} × 25min + breaks</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      });
+
+      html += `
+        <div class="tips-box" style="margin-top:1rem;">
+          <h3>📌 Roadmap Notes</h3>
+          <ul>
+            <li>Each block follows the Pomodoro technique: 25 min focused study → 5 min break. After 4 cycles take a 15–20 min break.</li>
+            <li>Subjects with fewer days remaining receive higher priority and more daily hours.</li>
+            <li>Adjust the plan weekly based on mock test results and energy levels.</li>
+            <li>Protect sleep and short walks — they improve retention more than extra late-night hours.</li>
+          </ul>
+        </div>
+      `;
+
+      document.getElementById('scheduleOutput').innerHTML = html;
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', generateSchedule);
+
+    // ========== Initialize ==========
+    function init() {
+      const list = document.getElementById('courseList');
+      SAMPLE_COURSES.forEach(c => list.appendChild(createCourseRow(c)));
+      calculateGPA();
+
+      const subList = document.getElementById('subjectList');
+      SAMPLE_SUBJECTS.forEach(s => subList.appendChild(createSubjectRow(s)));
+    }
+
+    init();
+  </script>
+</body>
+</html>
